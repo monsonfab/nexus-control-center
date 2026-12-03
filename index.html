@@ -1,0 +1,153 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>NEXUS Control Center</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#07080b;--panel:#0e1117;--line:#1d2430;--tx:#e8edf5;--dim:#7d8aa0;--ac:#ff6a00;--ok:#2ee59d;--warn:#ffc233;--bad:#ff4d5e;--cy:#3cc8ff}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--tx);font:14px/1.4 -apple-system,"SF Pro Text",Helvetica,Arial,sans-serif;overflow:hidden}
+body{display:grid;grid-template-rows:56px 1fr;gap:10px;padding:10px}
+header{display:flex;align-items:center;justify-content:space-between;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:0 18px}
+.logo{font-weight:800;letter-spacing:.22em;font-size:18px}.logo b{color:var(--ac)}
+.hr{display:flex;gap:22px;align-items:center;color:var(--dim);font-size:12px}.hr span b{color:var(--tx);font-size:15px;font-variant-numeric:tabular-nums}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ok);margin-right:6px;box-shadow:0 0 10px var(--ok);animation:p 2s ease-in-out infinite}
+@keyframes p{50%{opacity:.35}}
+main{display:grid;grid-template-columns:1.1fr 1.2fr 1.1fr;grid-template-rows:1fr 1fr;gap:10px;min-height:0}
+.pn{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.pn h2{font-size:11px;letter-spacing:.18em;color:var(--dim);font-weight:700;margin-bottom:10px;display:flex;justify-content:space-between}
+.pn h2 i{font-style:normal;color:var(--ac)}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.m{background:#0a0d13;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.m .l{font-size:11px;color:var(--dim);letter-spacing:.1em}.m .v{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+.bar{height:5px;background:#18202c;border-radius:3px;margin-top:4px;overflow:hidden}.bar>div{height:100%;background:var(--ac);transition:width .8s,background .8s}
+canvas{width:100%;height:140px;display:block;margin-top:auto}
+.row{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid #141a24}
+.row:last-child{border:0}.nm{font-weight:600}.sub{color:var(--dim);font-size:12px}
+.tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;letter-spacing:.06em}
+.t-run{background:#12362a;color:var(--ok)}.t-idle{background:#1d2430;color:var(--dim)}.t-bus{background:#3a2a0a;color:var(--warn)}.t-pau{background:#3a1218;color:var(--bad)}
+.list{overflow:auto;flex:1}
+#log{font:12px/1.5 ui-monospace,Menlo,monospace;overflow:hidden;flex:1;display:flex;flex-direction:column;justify-content:flex-end}
+#log div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.i{color:var(--cy)}.w{color:var(--warn)}.e{color:var(--bad)}.o{color:var(--ok)}.ts{color:#566176}
+#nodes{display:grid;grid-template-columns:repeat(16,1fr);gap:4px}
+#nodes div{aspect-ratio:1;border-radius:3px;background:#18202c;transition:background .5s,transform .3s,box-shadow .4s}
+#nodes div.on1{background:#1f6b4e}#nodes div.on2{background:#ff6a00}
+#nodes div.fl{transform:scale(1.35);box-shadow:0 0 10px #ff6a00;background:#ffd2a8!important}
+#nodes div.dn{background:#18202c;box-shadow:inset 0 0 0 1px #ff4d5e}
+#nodes div.on2{animation:br 2.4s ease-in-out infinite}@keyframes br{50%{filter:brightness(1.5)}}
+#nodes div.sc{box-shadow:0 0 0 2px var(--cy)}
+#chat{grid-column:3;grid-row:1/3}
+#msgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;padding-right:4px}
+#msgs{font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;gap:0!important;background:#05070a;border:1px solid var(--line);border-radius:8px;padding:10px}
+.b{white-space:pre-wrap;word-break:break-word}.ai{color:#9be8b8}.me{color:#e8edf5}.me:before{content:"nexus@core:~$ ";color:var(--ac);font-weight:700}
+.ai.cur:after{content:"\2588";color:#9be8b8;animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:0}}
+#pr{display:flex;align-items:center;gap:8px;background:#05070a;border:1px solid var(--line);border-radius:8px;padding:0 10px;font:14px ui-monospace,Menlo,Consolas,monospace}
+#pr:focus-within{border-color:var(--ac)}#pr b{color:var(--ac);white-space:nowrap}
+#pr input{border:0;background:transparent;font:inherit;color:#e8edf5;padding:10px 0;caret-color:#9be8b8}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.chips span{cursor:pointer;font-size:12px;border:1px solid var(--line);border-radius:99px;padding:3px 10px;color:var(--dim)}.chips span:hover{color:var(--tx);border-color:var(--ac)}
+form{display:flex;gap:8px}input{flex:1;background:#0a0d13;border:1px solid var(--line);border-radius:8px;color:var(--tx);padding:10px 12px;font-size:14px;outline:none}input:focus{border-color:var(--ac)}
+button{background:var(--ac);border:0;border-radius:8px;padding:0 16px;font-weight:800;cursor:pointer}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-thumb{background:#243044;border-radius:3px}
+@media(max-width:1000px){main{grid-template-columns:1fr 1fr}#chat{grid-column:1/3;grid-row:auto}body{overflow:auto}html{overflow:auto}}
+</style></head><body>
+<header><div class="logo">NEXUS<b>/</b>CORE</div>
+<div class="hr"><span><i class="dot"></i>SYSTEM <b id="hs">NOMINAL</b></span><span>UPTIME <b id="up">00:00:00</b></span><span>THROUGHPUT <b id="tp">0</b> req/s</span><span id="clk"></span></div></header>
+<main>
+<section class="pn"><h2>RESOURCES <i>LAST 2 MIN</i></h2><div class="g" id="mets"></div><canvas id="spark" height="60"></canvas></section>
+<section class="pn"><h2>AGENTS <i id="ac">0</i></h2><div class="list" id="ag"></div></section>
+<section class="pn" id="chat"><h2>TERMINAL <i>nexus-sh</i></h2><div id="msgs"></div>
+<div class="chips" id="chips"></div><form id="f"><div id="pr" style="flex:1"><b>nexus@core:~$</b><input id="in" autocomplete="off" spellcheck="false" autofocus placeholder="type a command, or help"></div></form></section>
+<section class="pn"><h2>MODEL CLUSTER <i id="nc"></i></h2><div id="nodes"></div><div style="margin-top:12px" id="cl"></div></section>
+<section class="pn"><h2>EVENT STREAM <i>LIVE</i></h2><div id="log"></div></section>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),R=Math.random,ri=(a,b)=>a+Math.floor(R()*(b-a+1)),pick=a=>a[ri(0,a.length-1)],cl=(x,a,b)=>Math.max(a,Math.min(b,x));
+const S={t0:Date.now(),boost:0,mets:{CPU:{v:34,t:34},GPU:{v:58,t:58},MEM:{v:46,t:46},NET:{v:22,t:22}},hist:[],nodes:[],alerts:0,throttle:false,ctx:null,seen:0,name:null};
+const AG=["Indexer","Summarizer","Router","Auditor","Scanner","Compactor","Transcriber","Validator"].map(n=>({n,s:pick(["run","run","idle","busy"]),task:"",done:ri(120,4000),pause:false}));
+const TASKS=["indexing vector store","summarizing feeds","tuning prompts","scanning endpoints","rebalancing shards","compiling embeddings","auditing access logs","pruning cache","transcribing audio","routing requests","training adapter","verifying checksums"];
+AG.forEach(a=>a.task=pick(TASKS));
+for(let i=0;i<96;i++)S.nodes.push(R()<.93?(R()<.5?1:2):0);
+// metrics
+const mets=$("mets");Object.keys(S.mets).forEach(k=>{const d=document.createElement("div");d.className="m";d.innerHTML=`<div class="l">${k}</div><div class="v" id="v${k}">0</div><div class="bar"><div id="b${k}"></div></div>`;mets.appendChild(d)});
+function tickMets(){for(const k in S.mets){const m=S.mets[k];if(R()<.12)m.t=cl(ri(8,88)+S.boost*(k=="NET"?10:25)-(S.throttle?25:0),3,99);m.v+=(m.t-m.v)*.18+(R()-.5)*1.2;m.v=cl(m.v,2,99);
+const v=Math.round(m.v);$("v"+k).textContent=v+(k=="NET"?" Gb":"%");const b=$("b"+k);b.style.width=v+"%";b.style.background=v>85?"var(--bad)":v>70?"var(--warn)":"var(--ac)"}
+S.hist.push(S.mets.CPU.v,S.mets.GPU.v);if(S.hist.length>240)S.hist.splice(0,2);
+const hot=Math.max(S.mets.CPU.v,S.mets.GPU.v);$("hs").textContent=hot>88?"CRITICAL":hot>72?"ELEVATED":"NOMINAL";$("hs").style.color=hot>88?"var(--bad)":hot>72?"var(--warn)":"var(--ok)";
+$("tp").textContent=Math.round(S.mets.NET.v*37+S.mets.CPU.v*11+R()*40).toLocaleString();if(S.boost>0)S.boost=Math.max(0,S.boost-.05)}
+const cv=$("spark"),cx=cv.getContext("2d");
+function draw(){const dp=devicePixelRatio,w=cv.width=cv.clientWidth*dp,h=cv.height=140*dp;cx.clearRect(0,0,w,h);
+const L=30*dp,T=8*dp,B=18*dp,pw=w-L-8*dp,ph=h-T-B;cx.font=10*dp+"px -apple-system,sans-serif";cx.textBaseline="middle";
+[0,50,100].forEach(v=>{const y=T+ph-v/100*ph;cx.strokeStyle="#1d2430";cx.lineWidth=dp;cx.beginPath();cx.moveTo(L,y);cx.lineTo(L+pw,y);cx.stroke();cx.fillStyle="#7d8aa0";cx.textAlign="right";cx.fillText(v+"%",L-5*dp,y)});
+cx.textAlign="center";cx.fillStyle="#7d8aa0";[["-2m",0],["-1m",.5],["now",1]].forEach(([t,f])=>cx.fillText(t,L+f*pw-(f==1?8*dp:0),h-7*dp));
+const N=S.hist.length/2;[[0,"#ff6a00","CPU"],[1,"#3cc8ff","GPU"]].forEach(([o,c,nm])=>{const pts=[];for(let i=0;i<N;i++)pts.push([L+i/119*pw,T+ph-S.hist[i*2+o]/100*ph]);
+cx.beginPath();pts.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.strokeStyle=c;cx.lineWidth=2*dp;cx.lineJoin="round";cx.stroke();
+cx.lineTo(pts[pts.length-1][0],T+ph);cx.lineTo(pts[0][0],T+ph);cx.closePath();cx.globalAlpha=.08;cx.fillStyle=c;cx.fill();cx.globalAlpha=1;
+const e=pts[pts.length-1];cx.beginPath();cx.arc(e[0],e[1],3*dp,0,7);cx.fillStyle=c;cx.fill()});
+cx.textAlign="left";cx.fillStyle="#ff6a00";cx.fillText("\u25CF CPU "+Math.round(S.mets.CPU.v)+"%",L+8*dp,T+8*dp);cx.fillStyle="#3cc8ff";cx.fillText("\u25CF GPU "+Math.round(S.mets.GPU.v)+"%",L+88*dp,T+8*dp)}
+// agents
+function renderAg(){const L=$("ag");L.innerHTML="";let c=0;AG.forEach(a=>{const st=a.pause?["PAUSED","t-pau"]:a.s=="run"?["ACTIVE","t-run"]:a.s=="busy"?["BUSY","t-bus"]:["IDLE","t-idle"];if(!a.pause&&a.s!="idle")c++;
+const r=document.createElement("div");r.className="row";r.innerHTML=`<div><div class="nm">${a.n}</div><div class="sub">${a.pause?"suspended by operator":a.s=="idle"?"awaiting work":a.task} · ${a.done.toLocaleString()} done</div></div><span class="tag ${st[1]}">${st[0]}</span>`;L.appendChild(r)});$("ac").textContent=c+"/"+AG.length+" ACTIVE"}
+function tickAg(){const a=pick(AG);if(!a.pause){if(R()<.5){a.s=pick(["run","run","busy","idle"]);if(a.s!="idle")a.task=pick(TASKS)}a.done+=ri(1,40)}renderAg()}
+// nodes
+function renderNodes(){const n=$("nodes");if(n.children.length!=S.nodes.length){n.innerHTML="";S.nodes.forEach(()=>n.appendChild(document.createElement("div")))}
+S.nodes.forEach((s,i)=>{n.children[i].className=s==0?"dn":s==1?"on1":"on2"});
+const on=S.nodes.filter(x=>x).length;$("nc").textContent=on+"/"+S.nodes.length+" ONLINE";$("cl").innerHTML=[["Latency",Math.round(18+S.mets.CPU.v*.6+R()*6)+" ms"],["Queue depth",ri(0,40)],["Model",pick(["nexus-7b-q4","nexus-13b","orbit-mini","helix-xl"])]].map(([a,b])=>`<div class="row"><span class="sub">${a}</span><b>${b}</b></div>`).join("")}
+function flash(i,c){const e=$("nodes").children[i];if(!e)return;e.classList.add(c||"fl");setTimeout(()=>e.classList.remove(c||"fl"),c=="sc"?900:450)}
+function sweep(){const row=ri(0,5);for(let k=0;k<16;k++)setTimeout(()=>flash(row*16+k,"sc"),k*45)}
+function burst(){const c=ri(0,S.nodes.length-1);[0,1,-1,16,-16].forEach((o,k)=>setTimeout(()=>flash(c+o),k*90))}
+function tickNodes(){const i=ri(0,S.nodes.length-1);S.nodes[i]=R()<.07?0:R()<.45?2:1;renderNodes();flash(i);if(R()<.2)burst();if(R()<.08)sweep()}
+// log
+const SRC=["scheduler","gateway","vector-db","inference","auth","cache","net","storage"];
+const EV=[["i",()=>`request ${ri(100000,999999)} routed to node-${ri(1,96)}`],["i",()=>`embedding batch ${ri(1,900)} complete in ${ri(40,900)}ms`],["o",()=>`health check passed on ${pick(AG).n}`],["i",()=>`checkpoint saved (${ri(1,9)}.${ri(0,9)} GB)`],["w",()=>`latency spike ${ri(180,600)}ms on shard ${ri(1,16)}`],["i",()=>`token window ${ri(2,32)}k allocated`],["o",()=>`cache hit ratio ${ri(82,99)}%`],["w",()=>`retrying upstream call (attempt ${ri(1,3)})`],["e",()=>`node-${ri(1,96)} heartbeat missed, rerouting`],["i",()=>`${pick(AG).n} acquired lock on ${pick(TASKS)}`],["o",()=>`policy sync ok (${ri(3,40)} rules)`]];
+const lg=$("log");function log(c,t){const d=document.createElement("div");d.innerHTML=`<span class="ts">${new Date().toTimeString().slice(0,8)}</span> <span class="${c}">[${pick(SRC)}]</span> ${t}`;lg.appendChild(d);while(lg.children.length>40)lg.firstChild.remove();if(c=="e"||c=="w")S.alerts++}
+const logRaw=(c,t)=>{log(c,t)};
+// scheduler: random forever, pauses when hidden
+const jobs=[[tickMets,1000,1000],[draw,1000,1000],[()=>{const e=pick(EV);log(e[0],e[1]())},300,2200],[tickAg,1500,4500],[tickNodes,500,1600]];
+let tm=[],run=false;function sched(j){const [f,a,b]=j;const go=()=>{if(!run)return;f();tm.push(setTimeout(go,a==b?a:ri(a,b)))};tm.push(setTimeout(go,ri(0,a)))}
+function start(){if(run)return;run=true;jobs.forEach(sched)}function stop(){run=false;tm.forEach(clearTimeout);tm=[]}
+document.addEventListener("visibilitychange",()=>document.hidden?stop():start());
+setInterval(()=>{const s=Math.floor((Date.now()-S.t0)/1000);$("up").textContent=[s/3600|0,s/60%60|0,s%60].map(x=>String(x).padStart(2,"0")).join(":");$("clk").textContent=new Date().toLocaleTimeString()},1000);
+// chat
+const M=$("msgs");let q=[],busy=false,hist=[],hi=0;
+function line(t,me){const d=document.createElement("div");d.className="b "+(me?"me":"ai");d.textContent=t;M.appendChild(d);M.scrollTop=M.scrollHeight;while(M.children.length>120)M.firstChild.remove();return d}
+function say(t,me){if(me)return line(t,1);q.push(t);if(!busy)pump()}
+function pump(){if(!q.length){busy=false;return}busy=true;const t=q.shift(),d=line("",0);d.classList.add("cur");let i=0;const step=()=>{i=Math.min(t.length,i+2);d.textContent=t.slice(0,i);M.scrollTop=M.scrollHeight;if(i<t.length)setTimeout(step,8);else{d.classList.remove("cur");setTimeout(pump,60)}};setTimeout(step,150+R()*250)}
+const typing=(t)=>say(t);
+const find=q=>AG.find(a=>q.includes(a.n.toLowerCase()));
+const sm=()=>Object.entries(S.mets).map(([k,m])=>`${k} ${Math.round(m.v)}%`).join("  ·  ");
+const HELP="Things I can do:\n- status / resources / alerts\n- agents, or ask about one by name\n- pause / resume an agent\n- run diagnostics\n- boost load / throttle / normalize\n- scale up / scale down\n- clear log\n- just chat: time, uptime, jokes";
+function respond(raw){const q=raw.toLowerCase().trim();let m;
+if(!q)return;
+if(/^(hi|hello|hey|yo|sup|good (morning|afternoon|evening))\b/.test(q))return pick(["Hello. All systems reporting in. "+(S.name?S.name+", ":"")+"what do you need?","Hey. Running at "+Math.round(S.mets.CPU.v)+"% CPU. Ask for status or give me a command."]);
+if(m=q.match(/(?:my name is|call me|i am|i'm) ([a-z]+)/)){S.name=m[1][0].toUpperCase()+m[1].slice(1);return `Noted, ${S.name}. I'll use that.`}
+if(/who are you|what are you|your name/.test(q))return "I'm NEXUS, the control console for this cluster. The telemetry here is simulated, but I track it consistently and respond to what you ask.";
+if(/help|what can you do|commands/.test(q))return HELP;
+if(/thank/.test(q))return pick(["Anytime.","Noted. Standing by."]);
+if(/joke/.test(q))return pick(["Why did the GPU break up with the CPU? Too many cores, not enough commitment.","I'd tell you a UDP joke, but you might not get it.","There are 10 kinds of agents: those that finish tasks and those still in queue."]);
+if(/time|date/.test(q)&&!/uptime/.test(q))return "It is "+new Date().toLocaleString()+".";
+if(/uptime|how long/.test(q)){return "Uptime is "+$("up").textContent+" since this console started."}
+if(/clear (the )?(log|stream)/.test(q)){lg.innerHTML="";return "Event stream cleared."}
+if(m=q.match(/\b(pause|stop|suspend)\b/)){const a=find(q);if(!a)return "Which agent? Options: "+AG.map(x=>x.n).join(", ")+".";a.pause=true;S.ctx=a;renderAg();log("w",`${a.n} suspended by operator`);return `${a.n} is paused. Say "resume ${a.n.toLowerCase()}" to restart it.`}
+if(/\b(resume|start|wake|restart)\b/.test(q)&&!/diagnos/.test(q)){const a=find(q)||(S.ctx&&S.ctx.pause?S.ctx:null);if(!a)return "Which agent should I resume?";a.pause=false;a.s="run";a.task=pick(TASKS);renderAg();log("o",`${a.n} resumed`);return `${a.n} is back online and ${a.task}.`}
+if(/diagnos|self.?test|scan|check everything/.test(q)){const steps=["Checking nodes","Verifying agent heartbeats","Testing network routes","Validating storage"];steps.forEach((s,i)=>setTimeout(()=>log("i",s+"..."),i*700));setTimeout(()=>{const bad=S.nodes.filter(x=>!x).length;log("o","diagnostics complete");say(`Diagnostics complete. ${S.nodes.length-bad} of ${S.nodes.length} nodes healthy, ${AG.filter(a=>a.pause).length} agents paused, ${S.alerts} alerts logged this session. `+(bad>3?"Several nodes are offline. I suggest scaling up.":"Nothing needs attention."))},steps.length*700+300);return "Starting diagnostics. Watch the event stream."}
+if(/boost|stress|surge|spike|overload/.test(q)){S.boost=2.5;S.throttle=false;log("w","operator initiated load surge");return "Load surge started. Expect CPU and GPU to climb for a minute or so, then settle."}
+if(/throttle|cool|reduce load|calm|quiet/.test(q)){S.throttle=true;log("i","throttle mode enabled");return "Throttle mode on. Resources should trend down. Say \"normalize\" to return to normal."}
+if(/normal|reset|default/.test(q)){S.throttle=false;S.boost=0;return "Back to normal operation."}
+if(/scale up|add nodes|more nodes|expand/.test(q)){let n=0;S.nodes.forEach((x,i)=>{if(!x&&n<6){S.nodes[i]=1;n++}});if(!n)S.nodes.forEach((x,i)=>{if(R()<.3&&x==2)S.nodes[i]=1});renderNodes();log("o",`scaled up ${n} nodes`);return n?`Brought ${n} nodes online.`:"Every node is already online."}
+if(/scale down|remove nodes|fewer nodes/.test(q)){let n=0;S.nodes.forEach((x,i)=>{if(x&&n<5&&R()<.4){S.nodes[i]=0;n++}});renderNodes();log("w",`scaled down ${n} nodes`);return `Released ${n} nodes.`}
+if(/alert|warning|error|problem|wrong|issue/.test(q))return S.alerts?`${S.alerts} warnings or errors logged this session. The most recent are visible in the event stream. Highest load right now is ${Object.entries(S.mets).sort((a,b)=>b[1].v-a[1].v)[0][0]} at ${Math.round(Math.max(...Object.values(S.mets).map(x=>x.v)))}%.`:"No alerts so far. All clear.";
+const a=find(q);if(a){S.ctx=a;return a.pause?`${a.n} is paused by you. ${a.done.toLocaleString()} tasks completed before that.`:a.s=="idle"?`${a.n} is idle with ${a.done.toLocaleString()} tasks completed.`:`${a.n} is ${a.s=="busy"?"busy":"active"}, ${a.task}. ${a.done.toLocaleString()} tasks completed.`}
+if(/agent|team|workers/.test(q))return AG.map(a=>`${a.n}: ${a.pause?"paused":a.s}`).join("\n");
+if(/status|how are|report|summary|overview|resources|cpu|gpu|mem|memory|network|net|load/.test(q)){const on=S.nodes.filter(x=>x).length;return `${$("hs").textContent}. ${sm()}.\n${on}/${S.nodes.length} nodes online, ${AG.filter(a=>!a.pause&&a.s!="idle").length}/${AG.length} agents working, ${$("tp").textContent} req/s.`}
+if(/why|how come|explain/.test(q))return S.ctx?`${S.ctx.n}'s state follows the scheduler's assigned work and any operator action. I can pause or resume it if you want.`:"Metrics here drift on their own: targets change at random and values glide toward them. Boost and throttle bias those targets.";
+if(/^(yes|yeah|ok|okay|sure|do it)\b/.test(q))return "Understood. Tell me which action: diagnostics, scale up, boost, or an agent to pause.";
+if(/^(no|nope|cancel|never mind)/.test(q))return "Okay. Standing by.";
+S.seen++;return pick(["I didn't match that to a command. Try \"status\", \"agents\", \"run diagnostics\", or type \"help\".","Not sure what you mean. I can report status, manage agents, scale nodes, or run diagnostics. Type \"help\" for the list."])}
+$("f").addEventListener("submit",e=>{e.preventDefault();const t=$("in").value;if(!t.trim())return;say(t,1);hist.push(t);hi=hist.length;$("in").value="";const r=respond(t);if(r)typing(r)});
+$("in").addEventListener("keydown",e=>{if(e.key=="ArrowUp"){e.preventDefault();if(hi>0)$("in").value=hist[--hi]}else if(e.key=="ArrowDown"){e.preventDefault();hi=Math.min(hist.length,hi+1);$("in").value=hist[hi]||""}else if(e.key=="Tab"){e.preventDefault();const v=$("in").value.toLowerCase(),c=["status","agents","help","run diagnostics","boost load","throttle","normalize","scale up","scale down","clear log","uptime","pause ","resume ","clear"].find(x=>v&&x.startsWith(v));if(c)$("in").value=c}else if(e.key=="l"&&e.ctrlKey){e.preventDefault();M.innerHTML=""}});
+document.addEventListener("click",e=>{if(!getSelection().toString())$("in").focus()});
+const CH=["status","agents","run diagnostics","boost load","scale up","help"];CH.forEach(c=>{const s=document.createElement("span");s.textContent=c;s.onclick=()=>{$("in").value=c;$("f").dispatchEvent(new Event("submit",{cancelable:true}))};$("chips").appendChild(s)});
+for(let i=0;i<12;i++){const e=pick(EV);log(e[0],e[1]())}S.alerts=0;
+{let c=40,g=55;for(let i=0;i<120;i++){c=cl(c+(R()-.5)*6,15,85);g=cl(g+(R()-.5)*6,20,90);S.hist.push(c,g)}S.mets.CPU.v=S.mets.CPU.t=c;S.mets.GPU.v=S.mets.GPU.t=g}renderAg();renderNodes();start();
+say("NEXUS core v2.4  [simulated]\nuptime 00:00:00 | 96 nodes | 8 workers\nType help for commands. Tab completes, Up/Down recalls history, Ctrl+L clears.");
+})();
+</script></body></html>
