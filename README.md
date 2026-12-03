@@ -15,7 +15,24 @@ The Mac app is unsigned. On current macOS, if it is blocked, open System Setting
 
 ## Terminal commands
 
-Type `help` in the app for the full list. Examples: `status`, `agents`, `pause`, `resume`, `diagnostics`, `boost`, `throttle`, `scale`. Tab completes, the up arrow recalls history, Ctrl+L clears.
+Type `help` in the app for the full list. Tab completes, Up/Down recalls history, Ctrl+L clears.
+
+| Command | What happens |
+|---|---|
+| `status`, `resources`, `alerts` | System summary, resource levels, active warnings |
+| `agents`, or an agent name such as `router` | List of the eight agents, or details on one |
+| `pause <agent>` / `resume <agent>` | Pause or resume an agent |
+| `run diagnostics` | Four-step scan, then a healthy-node summary |
+| `boost load` / `throttle` / `normalize` | Simulated load surge, cool-down, reset |
+| `scale up` / `scale down` | Add or remove nodes in the cluster grid |
+| `clear log` | Empty the event stream |
+| `uptime`, `time`, `joke` | Small talk |
+
+The terminal is a scripted keyword responder. It does not use an AI model or any network service.
+
+## Use it in OBS
+
+Add a Browser source, tick Local file and pick `index.html` (or use the web version URL), and set the size to your canvas. Right-click the source and choose Interact to type commands live.
 
 ## Build the Mac app
 
@@ -33,4 +50,4 @@ This packages `index.html`, the icon and the launcher into `dist/NexusControlCen
 
 ## License
 
-MIT. See `LICENSE`. Made by Monson Digital Fabrication, Springfield, Missouri.
+MIT. See `LICENSE`. Made by [Monson Digital Fabrication](https://monsonfab.com/builds/).
