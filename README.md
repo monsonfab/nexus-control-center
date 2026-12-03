@@ -1,8 +1,12 @@
 # Nexus Control Center
 
-A free, simulated AI control center. It shows a live block cluster, a CPU/GPU graph, eight named agents and a terminal you can type into. Everything on screen is random and simulated. It does not monitor, connect to or control anything real, and it makes no network requests.
+Make your screen look like mission control.
 
-Good for screen backgrounds, streams, film props and demos.
+One click and your monitor fills with live charts, AI agents and a terminal that answers back. No skills, no setup, nothing real happening. Type `boost load` and the whole screen reacts. Anyone walking by won't know the difference.
+
+Everything on screen is random and simulated. It does not monitor, connect to or control anything real, and it makes no network requests.
+
+Good for a second monitor at your desk, a background on video calls, an office or garage display, and film props or streams.
 
 Live demo: [monsonfab.com/nexus](https://monsonfab.com/nexus/). Build log: [MDF-008](https://monsonfab.com/builds/nexus-control-center/).
 
