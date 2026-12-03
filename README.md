@@ -4,7 +4,7 @@ A free, simulated AI control center. It shows a live block cluster, a CPU/GPU gr
 
 Good for screen backgrounds, streams, film props and demos.
 
-Live demo: [monsonfab.com/nexus](https://monsonfab.com/nexus/). How it works: [article](https://monsonfab.com/blog/fake-server-monitoring-dashboard/).
+Live demo: [monsonfab.com/nexus](https://monsonfab.com/nexus/). Build log: [MDF-008](https://monsonfab.com/builds/nexus-control-center/).
 
 ![Screenshot](assets/screenshot.png)
 
