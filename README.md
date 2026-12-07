@@ -43,10 +43,10 @@ Add a Browser source, tick Local file and pick `index.html` (or use the web vers
 ## Build the Mac app
 
 ```
-./build.sh 03
+./build.sh 04
 ```
 
-This packages `index.html`, the icon and the launcher into `dist/NexusControlCenter03.zip`.
+This packages `index.html`, the icon and the launcher into `dist/NexusControlCenter04.zip`.
 
 ## Files
 
